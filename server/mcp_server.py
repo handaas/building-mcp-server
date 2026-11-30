@@ -2,10 +2,11 @@
 import json
 import os
 from hashlib import md5
-from typing import Any
+from typing import Annotated, Any
 import requests
 from mcp.server.fastmcp import FastMCP
 from dotenv import load_dotenv
+from pydantic import Field
 import sys
 
 load_dotenv()
@@ -71,8 +72,20 @@ def call_api(product_id: str, params: dict) -> Any:
         return "查询失败"
 
 
+def _pagination_error(page_index: Any, page_size: Any, maximum: int) -> dict | None:
+    if isinstance(page_index, bool) or not isinstance(page_index, int) or page_index < 1:
+        return {"error": "pageIndex必须为从1开始的整数页码", "parameter": "pageIndex"}
+    if isinstance(page_size, bool) or not isinstance(page_size, int) or not 1 <= page_size <= maximum:
+        return {"error": f"pageSize必须为1到{maximum}之间的整数", "parameter": "pageSize"}
+    return None
+
+
 @mcp.tool()
-def building_bigdata_fuzzy_search(matchKeyword: str, pageIndex: int = 1, pageSize: int = 50) -> dict:
+def building_bigdata_fuzzy_search(
+    matchKeyword: str,
+    pageIndex: Annotated[int, Field(ge=1)] = 1,
+    pageSize: Annotated[int, Field(ge=1, le=50)] = 50,
+) -> dict:
     """
     该接口的功能是根据提供的企业名称、人名、品牌、产品、岗位等关键词模糊查询相关企业列表。返回匹配的企业列表及其详细信息，用于查找和识别特定的企业信息。
 
@@ -117,6 +130,9 @@ def building_bigdata_fuzzy_search(matchKeyword: str, pageIndex: int = 1, pageSiz
             - catchReason.socialCreditCode: 统一社会信用代码 类型：list of string
 
     """
+    if error := _pagination_error(pageIndex, pageSize, 50):
+        return error
+
     # 构建请求参数
     params = {
         'matchKeyword': matchKeyword,
@@ -132,9 +148,13 @@ def building_bigdata_fuzzy_search(matchKeyword: str, pageIndex: int = 1, pageSiz
 
 
 @mcp.tool()
-def building_bigdata_office_address_details(matchKeyword: str, address: str = None, pageIndex: int = 1,
-                                            keywordType: str = None,
-                                            pageSize: int = 10) -> dict:
+def building_bigdata_office_address_details(
+    matchKeyword: str,
+    address: str = None,
+    pageIndex: Annotated[int, Field(ge=1)] = 1,
+    keywordType: str = None,
+    pageSize: Annotated[int, Field(ge=1, le=10)] = 10,
+) -> dict:
     """
     该接口功能及用途是根据特定的企业标识信息，查询和返回企业的办公地址相关数据，包括办公地址总数、每个城市的办公地址详细信息等。该接口的主要使用场景包括企业内部管理系统用于了解办公地址布局、商业分析工具中用于市场地理分布分析，以及政府或合作机构进行企业信息核实或者决策辅助时快速获取企业在各地的实际运营地址信息。
 
@@ -155,6 +175,9 @@ def building_bigdata_office_address_details(matchKeyword: str, address: str = No
         - estateName: 所在楼宇 类型：string
         - estateId: 楼宇id 类型：string
     """
+    if error := _pagination_error(pageIndex, pageSize, 10):
+        return error
+
     # 构建请求参数
     params = {
         'matchKeyword': matchKeyword,
@@ -201,9 +224,13 @@ def building_bigdata_office_address_stats(matchKeyword: str, keywordType: str = 
 
 
 @mcp.tool()
-def building_bigdata_building_query(matchKeyword: str = None, pageIndex: int = 1, address: str = None,
-                                    pageSize: int = 10,
-                                    estatePropertyType: str = None) -> dict:
+def building_bigdata_building_query(
+    matchKeyword: str = None,
+    pageIndex: Annotated[int, Field(ge=1)] = 1,
+    address: str = None,
+    pageSize: Annotated[int, Field(ge=1, le=10)] = 10,
+    estatePropertyType: str = None,
+) -> dict:
     """
     支持通过楼宇名称、楼宇类型等查询指定地区的全部楼盘信息，包括楼宇名称、楼宇别名、楼宇地址、楼宇类型、楼宇入驻企业数量等
 
@@ -225,6 +252,9 @@ def building_bigdata_building_query(matchKeyword: str = None, pageIndex: int = 1
         - estatePropertyType: 楼宇类型 类型：string - 写字楼，产业园，综合体，公寓酒店，展会中心
         - estateEnterpriseCount: 楼宇入驻企业数量 类型：int
     """
+    if error := _pagination_error(pageIndex, pageSize, 10):
+        return error
+
     # 构建请求参数
     params = {
         'matchKeyword': matchKeyword,
@@ -250,7 +280,11 @@ def _call_estate_api(product_id: str, matchKeyword: str, **params: Any) -> dict:
 
 
 @mcp.tool()
-def building_bigdata_resident_enterprise_details(matchKeyword: str, pageIndex: int = 1, pageSize: int = 10) -> dict:
+def building_bigdata_resident_enterprise_details(
+    matchKeyword: str,
+    pageIndex: Annotated[int, Field(ge=1)] = 1,
+    pageSize: Annotated[int, Field(ge=1, le=10)] = 10,
+) -> dict:
     """
     根据楼宇ID分页查询入驻企业明细。先用building_bigdata_building_query取得estateId，
     再作为matchKeyword传入；不要传楼宇名称或企业ID。

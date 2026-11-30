@@ -13,6 +13,7 @@ from typing import Any, get_type_hints
 from unittest.mock import Mock, patch
 
 import requests
+from mcp.server.fastmcp.exceptions import ToolError
 
 
 SERVER_PATH = Path(__file__).resolve().parents[1] / "server" / "mcp_server.py"
@@ -328,6 +329,33 @@ class LegacyToolContractTests(unittest.TestCase):
                 result = asyncio.run(server.mcp.call_tool(name, arguments))
                 content = result[0] if isinstance(result, tuple) else result
                 self.assertEqual(content[0].text, "接口调用失败，状态码：403")
+
+    def test_legacy_paginated_tools_reject_out_of_range_pagination(self):
+        limits = (
+            ("building_bigdata_fuzzy_search", {"matchKeyword": "company"}, 50),
+            ("building_bigdata_office_address_details", {"matchKeyword": "company"}, 10),
+            ("building_bigdata_building_query", {}, 10),
+        )
+        tools = {tool.name: tool for tool in asyncio.run(server.mcp.list_tools())}
+        for name, base_args, max_size in limits:
+            with self.subTest(name=name, check="schema"):
+                props = tools[name].inputSchema["properties"]
+                self.assertEqual(props["pageIndex"]["minimum"], 1)
+                self.assertEqual(props["pageSize"]["minimum"], 1)
+                self.assertEqual(props["pageSize"]["maximum"], max_size)
+            for bad_args, param in (
+                ({"pageIndex": 0}, "pageIndex"),
+                ({"pageSize": 0}, "pageSize"),
+                ({"pageSize": max_size + 1}, "pageSize"),
+            ):
+                with self.subTest(name=name, bad_args=bad_args), patch.object(server, "call_api") as api:
+                    result = getattr(server, name)(**{**base_args, **bad_args})
+                    self.assertEqual(result["parameter"], param)
+                    api.assert_not_called()
+                with self.subTest(name=name, mcp_bad=bad_args), patch.object(server, "call_api") as api:
+                    with self.assertRaises(ToolError):
+                        asyncio.run(server.mcp.call_tool(name, {**base_args, **bad_args}))
+                    api.assert_not_called()
 
 
 class StartupTests(unittest.TestCase):
