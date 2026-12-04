@@ -425,7 +425,7 @@ def _call_enterprise_building_api(product_id: str, matchKeyword: str, keywordTyp
 @mcp.tool()
 def building_bigdata_offsite_office(matchKeyword: str, keywordType: str = "name") -> dict:
     """
-    查询企业异地办公布局、活跃省份/城市列表及是否产研一体/分离（增量兼容工具）。
+    查询企业异地办公布局、活跃省份/城市列表及是否产研一体/分离。
 
     请求参数:
     - matchKeyword: 企业名称、企业ID、注册号或统一社会信用代码 类型：string，必填
@@ -437,7 +437,7 @@ def building_bigdata_offsite_office(matchKeyword: str, keywordType: str = "name"
 @mcp.tool()
 def building_bigdata_potential_relocation(matchKeyword: str, keywordType: str = "name") -> dict:
     """
-    查询企业潜在迁址动向，包括租约临期、人员扩张、异址扩张、异地中标与迁址推荐原因（增量兼容工具）。
+    查询企业潜在迁址动向，包括租约临期、人员扩张、异址扩张、异地中标与迁址推荐原因。
 
     请求参数:
     - matchKeyword: 企业名称、企业ID、注册号或统一社会信用代码 类型：string，必填

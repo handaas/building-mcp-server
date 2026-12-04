@@ -15,6 +15,8 @@
 - 🏗️ 楼宇基础信息
 - 🗺️ 楼宇电子围栏
 - 📖 楼宇年鉴
+- 🌐 企业异地办公查询
+- 🚚 企业潜在迁址动向查询
 
 ## 环境要求
 
@@ -304,6 +306,30 @@ python server/mcp_server.py streamable-http
   - `moveOutCount`: 迁出企业数
   - `lossCount`: 灭失企业数
 
+### 11. building_bigdata_offsite_office
+**功能**: 查询企业异地办公布局
+
+查询企业异地办公活跃省份/城市列表以及是否产研一体或分离等信息。
+
+**参数**:
+- `matchKeyword` (必需): 企业名称、企业ID、注册号或统一社会信用代码
+- `keywordType` (可选): 主体类型 - name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码，默认 `name`
+
+**返回值**:
+- 企业异地办公活跃省份、城市列表及办公布局状态信息
+
+### 12. building_bigdata_potential_relocation
+**功能**: 查询企业潜在迁址动向
+
+查询企业租约临期、人员扩张、异址扩张、异地中标等潜在迁址信号与动向。
+
+**参数**:
+- `matchKeyword` (必需): 企业名称、企业ID、注册号或统一社会信用代码
+- `keywordType` (可选): 主体类型 - name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码，默认 `name`
+
+**返回值**:
+- 企业潜在迁址信号及相关动向说明
+
 ## 使用注意事项
 
 1. **企业全称要求**: 在调用需要企业全称的接口时，需要先调用关键词模糊查询企业接口进行补全后，再调用该接口。
@@ -363,11 +389,13 @@ python server/mcp_server.py streamable-http
 2. 查询某楼宇的企业数量变化
 3. 深圳湾科技生态园每年新增多少企业？
 
-### building_bigdata_offsite_office (企业异地办公查询·增量兼容)
-- **功能**: 查询企业异地办公活跃省份/城市列表及是否产研一体/分离（`6858d2f89ae50a5069dfe24c`）。
+### building_bigdata_offsite_office (企业异地办公查询)
+1. 查询广州探迹科技有限公司在哪些城市存在异地办公
+2. 某科技公司是否为产研分离办公布局？
 
-### building_bigdata_potential_relocation (企业潜在迁址动向·增量兼容)
-- **功能**: 查询企业租约临期、人员扩张与异址扩张等潜在迁址信号（`6858f58f7f2b43f4f50bc94f`）。
+### building_bigdata_potential_relocation (企业潜在迁址动向)
+1. 查询某企业近期是否存在潜在迁址动向
+2. 某公司有哪些扩租或异址扩张信号？
 
 ## 测试验证
 
