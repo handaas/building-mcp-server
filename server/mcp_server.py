@@ -411,6 +411,41 @@ def building_bigdata_building_yearbook(matchKeyword: str) -> dict:
     return _call_estate_api('6786528b1677add9f93435d2', matchKeyword)
 
 
+def _call_enterprise_building_api(product_id: str, matchKeyword: str, keywordType: str = "name") -> dict:
+    """增量楼宇企业工具共用参数校验与错误包装。"""
+    if not isinstance(matchKeyword, str) or not matchKeyword.strip():
+        return {"error": "企业标识必须为非空字符串"}
+    params: dict[str, Any] = {"matchKeyword": matchKeyword.strip()}
+    if keywordType and isinstance(keywordType, str):
+        params["keywordType"] = keywordType.strip()
+    result = call_api(product_id, params)
+    return {"error": result} if isinstance(result, str) else result
+
+
+@mcp.tool()
+def building_bigdata_offsite_office(matchKeyword: str, keywordType: str = "name") -> dict:
+    """
+    查询企业异地办公布局、活跃省份/城市列表及是否产研一体/分离（增量兼容工具）。
+
+    请求参数:
+    - matchKeyword: 企业名称、企业ID、注册号或统一社会信用代码 类型：string，必填
+    - keywordType: 主体类型枚举（name/nameId/regNumber/socialCreditCode），默认 name
+    """
+    return _call_enterprise_building_api("6858d2f89ae50a5069dfe24c", matchKeyword, keywordType)
+
+
+@mcp.tool()
+def building_bigdata_potential_relocation(matchKeyword: str, keywordType: str = "name") -> dict:
+    """
+    查询企业潜在迁址动向，包括租约临期、人员扩张、异址扩张、异地中标与迁址推荐原因（增量兼容工具）。
+
+    请求参数:
+    - matchKeyword: 企业名称、企业ID、注册号或统一社会信用代码 类型：string，必填
+    - keywordType: 主体类型枚举（name/nameId/regNumber/socialCreditCode），默认 name
+    """
+    return _call_enterprise_building_api("6858f58f7f2b43f4f50bc94f", matchKeyword, keywordType)
+
+
 if __name__ == "__main__":
     print("正在启动MCP服务...", file=sys.stderr)
     # 解析第一个参数

@@ -195,9 +195,13 @@ class NewBuildingToolTests(unittest.TestCase):
                 self.assertEqual(getattr(server, name)("estate-1"), {"error": "无查询权限"})
 
     def test_all_ten_tools_and_new_public_schemas(self):
+        incremental = {
+            "building_bigdata_offsite_office",
+            "building_bigdata_potential_relocation",
+        }
         tools = asyncio.run(server.mcp.list_tools())
-        self.assertEqual(len(tools), 10)
-        self.assertEqual({tool.name for tool in tools}, LEGACY_TOOLS | set(NEW_TOOLS))
+        self.assertEqual(len(tools), 12)
+        self.assertEqual({tool.name for tool in tools}, LEGACY_TOOLS | set(NEW_TOOLS) | incremental)
         by_name = {tool.name: tool for tool in tools}
         for name in NEW_TOOLS:
             with self.subTest(name=name):
@@ -206,11 +210,27 @@ class NewBuildingToolTests(unittest.TestCase):
                 expected_properties = {"matchKeyword", "pageIndex", "pageSize"} if name.endswith("resident_enterprise_details") else {"matchKeyword"}
                 self.assertEqual(set(schema["properties"]), expected_properties)
                 self.assertEqual(schema["properties"]["matchKeyword"]["type"], "string")
+        for name in incremental:
+            with self.subTest(name=name):
+                schema = by_name[name].inputSchema
+                self.assertEqual(schema["required"], ["matchKeyword"])
+                self.assertEqual(set(schema["properties"]), {"matchKeyword", "keywordType"})
         detail = by_name["building_bigdata_resident_enterprise_details"].inputSchema["properties"]
         self.assertEqual(detail["pageIndex"]["type"], "integer")
         self.assertEqual(detail["pageIndex"]["default"], 1)
         self.assertEqual(detail["pageSize"]["type"], "integer")
         self.assertEqual(detail["pageSize"]["default"], 10)
+
+    def test_incremental_offsite_and_relocation_tools(self):
+        with patch.object(server, "call_api", return_value={"isNationwideLayout": True}) as api:
+            res = server.building_bigdata_offsite_office("示例科技有限公司")
+        self.assertEqual(res, {"isNationwideLayout": True})
+        api.assert_called_once_with("6858d2f89ae50a5069dfe24c", {"matchKeyword": "示例科技有限公司", "keywordType": "name"})
+
+        with patch.object(server, "call_api", return_value={"isLeaseExpireEnterprise": True}) as api:
+            res = server.building_bigdata_potential_relocation("示例科技有限公司", keywordType="socialCreditCode")
+        self.assertEqual(res, {"isLeaseExpireEnterprise": True})
+        api.assert_called_once_with("6858f58f7f2b43f4f50bc94f", {"matchKeyword": "示例科技有限公司", "keywordType": "socialCreditCode"})
 
     def test_mcp_upstream_error_has_dictionary_contract_for_each_new_tool(self):
         response = Mock(status_code=403)

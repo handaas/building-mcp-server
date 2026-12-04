@@ -68,7 +68,7 @@ class TransportTests(unittest.IsolatedAsyncioTestCase):
     async def check_session(self, session):
         await session.initialize()
         listed = await session.list_tools()
-        self.assertEqual(len(listed.tools), 10)
+        self.assertEqual(len(listed.tools), 12)
         self.assertTrue(set(NEW_TOOLS).issubset({tool.name for tool in listed.tools}))
         for name, product_id in NEW_TOOLS.items():
             result = await session.call_tool(name, {"matchKeyword": "estate-1"})

@@ -363,6 +363,12 @@ python server/mcp_server.py streamable-http
 2. 查询某楼宇的企业数量变化
 3. 深圳湾科技生态园每年新增多少企业？
 
+### building_bigdata_offsite_office (企业异地办公查询·增量兼容)
+- **功能**: 查询企业异地办公活跃省份/城市列表及是否产研一体/分离（`6858d2f89ae50a5069dfe24c`）。
+
+### building_bigdata_potential_relocation (企业潜在迁址动向·增量兼容)
+- **功能**: 查询企业租约临期、人员扩张与异址扩张等潜在迁址信号（`6858f58f7f2b43f4f50bc94f`）。
+
 ## 测试验证
 
 ```bash
