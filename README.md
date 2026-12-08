@@ -17,6 +17,9 @@
 - 📖 楼宇年鉴
 - 🌐 企业异地办公查询
 - 🚚 企业潜在迁址动向查询
+- 📑 企业招投标参与记录查询
+- ⚖️ 企业法律诉讼风险概况核查
+- 🌐 企业对外投资与子公司穿透查询
 
 ## 环境要求
 
@@ -118,6 +121,26 @@ python server/mcp_server.py streamable-http
 
 
 ## 可用工具
+
+本服务共提供 **15 个工具**：
+
+| 序号 | 工具英文名 | 工具中文名 | 核心说明 |
+| ---: | --- | --- | --- |
+| 1 | `building_bigdata_fuzzy_search` | 关键词查询企业 | 按企业名称、人名、品牌、产品、岗位等关键词模糊查询相关企业列表 |
+| 2 | `building_bigdata_office_address_details` | 办公地址明细 | 根据特定的企业标识信息，查询和返回企业的办公地址相关数据，包括办公地址总数、每个城市的办公地址详细… |
+| 3 | `building_bigdata_office_address_stats` | 办公地址统计 | 根据特定的企业标识信息，查询和返回企业的办公地址相关数据，包括办公地址城市、每个城市的办公地址数量等 |
+| 4 | `building_bigdata_building_query` | 楼宇查询 | 支持通过楼宇名称、楼宇类型等查询指定地区的全部楼盘信息，包括楼宇名称、楼宇别名、楼宇地址、楼宇… |
+| 5 | `building_bigdata_resident_enterprise_details` | 入驻企业明细 | 根据楼宇ID分页查询入驻企业明细 |
+| 6 | `building_bigdata_resident_type_stats` | 入驻类型统计 | 根据楼宇ID查询入驻类型统计，matchKeyword必填且为building_bigdata… |
+| 7 | `building_bigdata_resident_distribution_stats` | 入驻分布统计 | 根据楼宇ID查询入驻分布统计，matchKeyword必填且为building_bigdata… |
+| 8 | `building_bigdata_building_basic_info` | 楼宇基础信息 | 根据楼宇ID查询楼宇基础信息，matchKeyword必填且为building_bigdata… |
+| 9 | `building_bigdata_building_electronic_fence` | 楼宇电子围栏 | 根据楼宇ID查询坐标及电子围栏，matchKeyword必填且为building_bigdat… |
+| 10 | `building_bigdata_building_yearbook` | 楼宇年鉴 | 根据楼宇ID查询历年企业迁移数量，matchKeyword必填且为building_bigda… |
+| 11 | `building_bigdata_offsite_office` | 异地办公查询 | 查询企业异地办公布局、活跃省份/城市列表及是否产研一体/分离 |
+| 12 | `building_bigdata_potential_relocation` | 潜在迁址查询 | 查询企业潜在迁址动向，包括租约临期、人员扩张、异址扩张、异地中标与迁址推荐原因 |
+| 13 | `building_bigdata_bidding_info` | 企业招投标信息 | 查询企业参与的招标与中标公告明细、标的物、项目地区与金额 |
+| 14 | `building_bigdata_litigation_risk_profile` | 法律诉讼风险概况 | 汇总法院公告、立案、开庭、裁判文书、被执行人、失信与限高等诉讼风险记录 |
+| 15 | `building_bigdata_enterprise_invest_info` | 对外投资 | 查询企业控股及参股子公司清单、持股比例、认缴金额与经营状态 |
 
 ### 1. building_bigdata_fuzzy_search
 **功能**: 企业关键词模糊查询
@@ -329,6 +352,47 @@ python server/mcp_server.py streamable-http
 
 **返回值**:
 - 企业潜在迁址信号及相关动向说明
+
+### 13. building_bigdata_bidding_info
+**功能**: 企业招投标信息
+
+查询企业参与的招投标历史记录，返回公告标题、公告类型、招投标角色（招标/中标）、项目地区、标的物及中标/招标单位等信息。
+
+**参数**:
+- `matchKeyword` (必需): 匹配关键词 - 企业名称/注册号/统一社会信用代码/企业id
+- `pageSize` (可选): 分页大小 - 一页最多获取50条数据
+- `keywordType` (可选): 主体类型 - 主体类型枚举（name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码）
+- `pageIndex` (可选): 页码 - 默认从1开始
+
+**返回值**:
+- `total`: 招投标记录总数
+- `resultList`: 招投标列表（含 `biddingId`、`title`、`infoType`、`role`、`publishDate`、`projectRegion`、`subjectMatterList`、`projectAmount` 等）
+
+### 14. building_bigdata_litigation_risk_profile
+**功能**: 法律诉讼风险概况
+
+查询企业法律诉讼风险概况，汇总法院公告、立案公告、开庭公告、裁判文书、被执行人、失信被执行人及限制高消费等统计与明细。
+
+**参数**:
+- `matchKeyword` (必需): 匹配关键词 - 企业名称/注册号/统一社会信用代码/企业id，如果没有企业全称则先调取fuzzy_search接口获取企业全称。
+- `keywordType` (可选): 主体类型 - 主体类型枚举（name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码）
+
+**返回值**:
+- `courtAnnouncementCount` / `filingCount` / `courtHearingCount`: 法院公告、立案与开庭统计
+- `judgmentCount` / `executedCount` / `dishonestCount` / `highConsumptionCount`: 裁判文书、被执行、失信与限高统计
+- 各类司法涉诉记录列表与风险概况明细
+
+### 15. building_bigdata_enterprise_invest_info
+**功能**: 对外投资
+
+查询企业对外投资信息，返回被投资企业名称、统一社会信用代码、持股比例、认缴出资额、法定代表人与经营状态，用于集团子公司归集与关联排查。
+
+**参数**:
+- `keyword` (必需): 企业全称
+
+**返回值**:
+- `total`: 对外投资企业总数
+- `resultList`: 对外投资列表（含被投资企业名称、持股比例、认缴金额、成立日期与经营状态等）
 
 ## 使用注意事项
 
